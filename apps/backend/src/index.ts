@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import Fastify, { FastifyRequest, FastifyReply } from 'fastify';
+import { HealthCheckResponseSchema, ApiResponseSchema } from '@repo/schemas';
 
 const fastify = Fastify({
   logger: true,
@@ -9,8 +10,8 @@ const fastify = Fastify({
 fastify.get(
   '/health',
   async (_request: FastifyRequest, _reply: FastifyReply) => {
-    return {
-      status: 'ok',
+    const response = {
+      status: 'ok' as const,
       message: 'Backend server is running!',
       app: {
         name: process.env.APP_NAME || 'Backend API',
@@ -18,17 +19,30 @@ fastify.get(
         environment: process.env.NODE_ENV || 'development',
       },
     };
+
+    // Validate response using schema
+    const validatedResponse = HealthCheckResponseSchema.parse(response);
+    return validatedResponse;
   }
 );
 
-// Simple greeting endpoint
+// Simple greeting endpoint with schema validation
 fastify.get(
   '/api/hello',
   async (_request: FastifyRequest, _reply: FastifyReply) => {
-    return {
+    const apiResponse = {
+      success: true,
       message: 'Hello from Fastify backend!',
+      data: {
+        greeting: 'Hello from Fastify backend!',
+        server: 'POS Backend API',
+      },
       timestamp: new Date().toISOString(),
     };
+
+    // Validate response using schema
+    const validatedResponse = ApiResponseSchema.parse(apiResponse);
+    return validatedResponse;
   }
 );
 
